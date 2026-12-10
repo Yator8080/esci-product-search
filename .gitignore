@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Personal notes, never published.
+PLAN.md
+
+# Datasets are downloaded, never committed (the products file is ~1 GB).
+data/
