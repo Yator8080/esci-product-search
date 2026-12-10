@@ -9,19 +9,29 @@ each search approach find the right product, and how much latency does it cost?*
 
 ## Results
 
-<!-- Replace this table with the one from results/RESULTS.md after running the benchmark. -->
+ESCI `us` test split: 500 queries, 29,935 products (judged products + 20,000 random
+distractors), seed 42. Run on a laptop CPU. Full output: [results/RESULTS.md](results/RESULTS.md).
 
-ESCI `us` test split, 500 queries, ~30k products (judged products + 20,000 random distractors).
+| Retriever | nDCG@10 | MRR@10 | Recall@100 | p50 latency (ms) | p95 latency (ms) | Index build |
+|---|---:|---:|---:|---:|---:|---:|
+| BM25 (from scratch) | 0.486 | 0.633 | 0.757 | 0.7 | 3.8 | 1.3 s |
+| Dense (all-MiniLM-L6-v2) | 0.474 | 0.604 | 0.780 | 11.6 | 14.3 | 15 min |
+| **Hybrid (RRF)** | **0.514** | **0.661** | **0.820** | 13.9 | 20.0 | (reuses both) |
 
-| Retriever | nDCG@10 | MRR@10 | Recall@100 | p50 latency (ms) | p95 latency (ms) |
-|---|---:|---:|---:|---:|---:|
-| BM25 (from scratch) | _tbd_ | _tbd_ | _tbd_ | _tbd_ | _tbd_ |
-| Dense (all-MiniLM-L6-v2) | _tbd_ | _tbd_ | _tbd_ | _tbd_ | _tbd_ |
-| Hybrid (RRF) | _tbd_ | _tbd_ | _tbd_ | _tbd_ | _tbd_ |
+**What I learned**
 
-**What I learned:** _(2–3 sentences in your own words once you have numbers: which
-approach won, where keyword search beats semantic search and vice versa, and what the
-latency/quality trade-off is.)_
+* **Hybrid search wins on every quality metric.** Compared with BM25 alone, nDCG@10
+  improves by 5.8% (0.486 → 0.514) and Recall@100 rises from 0.757 to 0.820, so 82% of
+  exact-match products are found in the top 100.
+* **Semantic search alone did not beat keyword search at the top of the ranking.**
+  Product queries are full of brands, model numbers and sizes, where exact term matching
+  is strong, and the embedding model is general-purpose rather than trained on products.
+  But dense search retrieves *more* relevant products overall (higher Recall@100): the
+  two methods find different products, which is why fusing them helps.
+* **Quality costs latency and compute.** BM25 answers in under 1 ms; hybrid needs ~14 ms
+  (20 ms p95), still fine for interactive search. Embedding the catalogue took 15 minutes
+  on CPU against 1.3 s for BM25; in production, embeddings would be computed offline on
+  GPUs and served from an approximate nearest-neighbour index.
 
 ## How it works
 
@@ -76,7 +86,7 @@ uvicorn product_search.api:app_from_env --factory --port 8000
 ```
 
 No GPU needed: the dense model is small and the benchmark runs on a laptop CPU
-(embedding ~30k products takes a few minutes).
+(embedding ~30k products took about 15 minutes; BM25 indexes them in about a second).
 
 Docker (BM25 service, corpus mounted at runtime):
 

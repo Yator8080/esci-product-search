@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "locale": "us",
+    "split": "test",
+    "n_queries": 500,
+    "n_products": 29935,
+    "distractors": 20000,
+    "seed": 42
+  },
+  "results": [
+    {
+      "name": "bm25",
+      "n_queries": 500,
+      "ndcg_at_10": 0.4856971318732489,
+      "mrr_at_10": 0.6328246031746032,
+      "recall_at_100": 0.7571934197915825,
+      "latency_p50_ms": 0.6884500035084784,
+      "latency_p95_ms": 3.7820100202225118
+    },
+    {
+      "name": "dense (all-MiniLM-L6-v2)",
+      "n_queries": 500,
+      "ndcg_at_10": 0.4735734698935582,
+      "mrr_at_10": 0.6035285714285714,
+      "recall_at_100": 0.7804011772578736,
+      "latency_p50_ms": 11.637449963018298,
+      "latency_p95_ms": 14.301195042207837
+    },
+    {
+      "name": "hybrid RRF (bm25 + dense (all-MiniLM-L6-v2))",
+      "n_queries": 500,
+      "ndcg_at_10": 0.5136013242862163,
+      "mrr_at_10": 0.6608531746031746,
+      "recall_at_100": 0.819602868695461,
+      "latency_p50_ms": 13.922350015491247,
+      "latency_p95_ms": 20.019335020333525
+    }
+  ],
+  "index_seconds": {
+    "bm25": 1.3468480999581516,
+    "dense (all-MiniLM-L6-v2)": 906.0865682999138
+  }
+}
